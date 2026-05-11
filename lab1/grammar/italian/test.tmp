@@ -1,0 +1,30 @@
+                              
+         *  *  *              
+      *           *           
+    *               *         
+   *                          
+   *                          
+   *        * * * * * *       
+   *        *         *       
+    *       * * * *  *        
+      *     *      *          
+         *  *  *              
+                              
+This is GF version 3.12.0. 
+Built on darwin/aarch64 with ghc-9.6 at 2025-08-13 12:09:33
+Git info: commit fa2826d tag 
+
+Flags: interrupt server c-runtime
+License: see help -license.   
+
+
+
+Unable to find: 
+  /Users/linneacajuste/Documents/MLT/yr1/comp_syntax/gf-rgl-20260403/italian/MicroLangIta.gf
+
+Languages:
+> empty grammar, no abstract
+CallStack (from HasCallStack):
+  error, called at src/runtime/haskell/PGF/Data.hs:100:15 in gf-3.12.0-TSf8Z0619pItfvHUq0gSQ:PGF.Data
+> See you.
+0 msec
