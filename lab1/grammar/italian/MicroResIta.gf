@@ -14,6 +14,9 @@ param
   VForm = Inf | Pres Number Person ; --- | Past | PastPart | PresPart ; 
 
 oper
+
+  agr2num : Agreement -> Number = \a -> case a of { Agr n => n } ;
+
   Noun : Type = {s : Number => Str ; g : Gender } ;
 
   mkNoun : Str -> Str -> Gender -> Noun = \sg,pl, g -> {

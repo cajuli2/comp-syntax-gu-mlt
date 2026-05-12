@@ -9,9 +9,9 @@ concrete MicroLangIta of MicroLang = open MicroResIta, Prelude in {
     Utt = {s : Str} ;
     
     S  = {s : Str} ;
-    VP = {verb : Verb ; compl : Str ; g : Gender ; n : Number} ; ---s special case of Mini
+    VP = {verb : Verb ; compl : Gender => Number => Str ; g: Gender ; n : Number} ; ---s special case of Mini
     Comp = {s : Gender => Number => Str ; g : Gender ; n : Number } ;
-    Pron = {s : Case => Str ; a : Agreement} ;
+    Pron = {s : Case => Str ; a : Agreement ; g : Gender} ;
     Det = {s : Gender => Str ; n : Number} ;
     Prep = {s : Str} ;
     V = Verb ;
@@ -25,7 +25,7 @@ concrete MicroLangIta of MicroLang = open MicroResIta, Prelude in {
       = {s : Number => Str ; g : Gender } ; -- creating a record where number is flexible (either sg or pl), but gender will only have one assigned value
 
 
-    NP = {s : Case => Str ; a : Agreement} ;
+    NP = {s : Case => Str ; a : Agreement ; g : Gender } ;
 
 
   lin
@@ -33,26 +33,26 @@ concrete MicroLangIta of MicroLang = open MicroResIta, Prelude in {
     UttNP np = {s = np.s ! Acc} ;
 
     PredVPS np vp = {
-      s = np.s ! Nom ++ vp.verb.s ! agr2vform np.a ++ vp.compl
+      s = np.s ! Nom ++ vp.verb.s ! agr2vform np.a ++ vp.compl ! np.g ! (agr2num np.a)
       } ;
       
     UseV v = {
       verb = v ;
-      compl = [] ;
+      compl = table {g => table {n => []}} ;
       g = Masc ; -- default to masc for now
       n = Sg -- default to sg for now
       } ;
       
     ComplV2 v2 np = {
       verb = v2 ;
-      compl = v2.c ++ np.s ! Acc ; -- NP object in the accusative, preposition first
+      compl = table{ g => table { n => v2.c ++ np.s ! Acc} } ; -- NP object in the accusative, preposition first
       g = Masc ;
       n = Sg
       } ;
       
     UseComp comp = {
       verb = be_Verb ;     -- the verb is the copula "be"
-      compl = comp.s ! comp.g ! comp.n ;
+      compl = comp.s ;
       g = comp.g ;
       n = comp.n
       } ;
@@ -64,7 +64,7 @@ concrete MicroLangIta of MicroLang = open MicroResIta, Prelude in {
     } ;
       
     AdvVP vp adv =
-      vp ** {compl = vp.compl ++ adv.s} ;
+      vp ** {compl = table { g => table { n => adv.s ++ vp.compl ! g ! n} } } ;  -- fix order of "il fuoco è giallo già" to "il fuoco è già giallo"
       
     DetCN det cn = {
       s = \\c => det.s ! cn.g  ++ cn.s ! det.n ;
@@ -77,7 +77,7 @@ concrete MicroLangIta of MicroLang = open MicroResIta, Prelude in {
     a_Det = {s = table { Masc => "un" ; Fem => "una" } ; n = Sg} ;
     aPl_Det = {s = table { Masc => "dei" ; Fem => "delle" } ; n = Pl} ;
     the_Det = {s = table { Masc => "il" ; Fem => "la" } ; n = Sg} ;
-    thePl_Det = {s = table { Masc => "i" ; Fem => "le" } ; n = Sg} ;
+    thePl_Det = {s = table { Masc => "i" ; Fem => "le" } ; n = Pl} ;  -- typo: used to say Sg instead of Pl
     
     UseN n = n ;
     
@@ -96,16 +96,19 @@ concrete MicroLangIta of MicroLang = open MicroResIta, Prelude in {
     with_Prep = {s = "con"} ;
 
     he_Pron = {
-      s = table {Nom => "lui" ; Acc => "lo"} ;
+      s =  table { Nom => "lui" ; Acc => "lo"} ;
       a = Agr Sg ;
+      g = Masc ;
       } ;
     she_Pron = {
       s = table {Nom => "lei" ; Acc => "la"} ;
       a = Agr Sg ;
+      g = Fem ;
       } ;
     they_Pron = {
       s = table {Nom => "loro" ; Acc => "li"} ;
       a = Agr Pl ;
+      g = Masc ;
       } ;
 
 -----------------------------------------------------
@@ -122,7 +125,7 @@ lin big_A = mkA "grande" ;
 lin bike_N = mkN "bicicletta" Fem;
 lin bird_N = mkN "uccello" Masc;
 lin black_A = mkA "nero" ;
-lin blood_N = mkN "sangue" "sangue" Masc;
+lin blood_N = mkN "sangue" "sangui" Masc;
 lin blue_A = mkA "blu" ;
 lin boat_N = mkN "barca" Fem ;
 lin book_N = mkN "libro" Masc ;
@@ -130,10 +133,10 @@ lin boy_N = mkN "ragazzo" Masc ;
 lin bread_N = mkN "pane" Masc ;
 lin break_V2 = mkV2 (mkV "rompere" ) ;
 lin buy_V2 = mkV2 (mkV "comprare" ) ;
-lin car_N = mkN "macchina" Masc;
+lin car_N = mkN "macchina" Fem;
 lin cat_N = mkN "gatto" Masc;
-lin child_N = mkN "bambina" Fem ;
-lin city_N = mkN "città" Fem ;
+lin child_N = mkN "bambino" Masc ;
+lin city_N = mkN "città" "città" Fem ;
 lin clean_A = mkA "pulito" ;
 lin clever_A = mkA "astuto" ;
 lin cloud_N = mkN "nuvola" Fem ;
@@ -149,7 +152,7 @@ lin find_V2 = mkV2 (mkV "trovare" ) ;
 lin fire_N = mkN "fuoco" Masc ;
 lin fish_N = mkN "pesce" Masc ;
 lin flower_N = mkN "fiore" Masc ;
-lin friend_N = mkN "amica" Fem ;
+lin friend_N = mkN "amico" Masc ;
 lin girl_N = mkN "ragazza" Fem ;
 lin good_A = mkA "buono" ;
 lin go_V = mkV "andare" "vado" "vai" "va" "andiamo" "andate" "vanno";
@@ -194,7 +197,7 @@ lin understand_V2 = mkV2 (mkV "comprendere" ) ;
 lin wait_V2 = mkV2 "aspettare" ;
 lin walk_V = mkV "camminare" ;
 lin warm_A = mkA "tiepido" ;
-lin water_N = mkN "aqua" Fem ;
+lin water_N = mkN "acqua" Fem ;
 lin white_A = mkA "bianco" ;
 lin wine_N = mkN "vino" Masc;
 lin woman_N = mkN "donna" "donne" Fem ;
